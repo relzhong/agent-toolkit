@@ -1,8 +1,8 @@
 ---
 name: sketch-to-planning
 description: >-
-  Turn a raw feature idea, lazy product sketch, or Phase 1 product dump into a content-named markdown file under `docs/planning/`. Use when the user wants to capture what a feature does quickly, avoid technical trade-offs, and produce a high-level user journey plus independent vertical-slice todo list. Do not use after a detailed design conversation; use conversation-to-planning instead.
-
+  Turn a raw feature idea or product sketch into a lightweight planning file under `docs/planning/`.
+disable-model-invocation: true
 targets:
   - '*'
 ---

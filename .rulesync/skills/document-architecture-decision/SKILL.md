@@ -1,7 +1,8 @@
 ---
 name: document-architecture-decision
 description: >-
-  Document shipped implementation knowledge after a feature, refactor, or bug fix. Use when the user asks to record how the implementation works, log a finalized Architecture Decision Record, update CONTEXT.md, or save supporting domain notes under docs/concepts/.
+  Document shipped implementation knowledge in ADRs, CONTEXT.md, and docs/concepts/.
+disable-model-invocation: true
 ---
 
 # Document Architecture Decision

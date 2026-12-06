@@ -1,0 +1,5 @@
+interface:
+  display_name: "To Issues"
+  short_description: "Decompose a spec into tickets and a final review issue"
+policy:
+  allow_implicit_invocation: false

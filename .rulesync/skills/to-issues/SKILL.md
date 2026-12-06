@@ -1,14 +1,15 @@
 ---
 name: to-issues
 description: >-
-  Decompose a repo spec through upstream to-tickets, adding parent AC mappings, layered context pointers, local acceptance, and a final whole-spec review ticket. Use /to-issues for the enhanced ticket workflow.
+  Decompose a repo spec through to-tickets with parent AC mappings, layered context pointers, local acceptance, and a final whole-spec review ticket.
+disable-model-invocation: true
 targets:
   - '*'
 ---
 
 # To Issues
 
-Load the installed `delivery-protocol` skill once before using the shared references below. Resolve project paths from the target project root, not this skill directory. If a sibling skill link is unavailable, locate that installed skill by name; do not assume an agent-specific installation path.
+Invoke the `delivery-protocol` skill (via the Skill tool when available) once before using the shared references below. Resolve project paths from the target project root, not this skill directory. If a sibling skill link is unavailable, locate that installed skill by name; do not assume an agent-specific installation path.
 
 Read and follow the installed upstream `to-tickets` process for tracer-bullet slicing, dependencies, and publishing, with these local additions. Preserve its source unchanged; invoke its instructions within this wrapper rather than delegating away the completion checks.
 

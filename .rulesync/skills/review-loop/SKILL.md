@@ -19,7 +19,7 @@ Use the requested backend and explicit provider/model/effort choices. For reques
 
 Read the actual task, applicable repository rules, requirements, constraints, and relevant decisions. An explicit review-only request stays read-only; the skill name does not grant repair or delivery permission. For an existing target diff, skip implementation and start review. Reuse approved plans; resolve ordinary implementation details without re-interviewing the user. Identify the change baseline, existing edits, ownership, allowed delivery actions, and required checks. A proposed file list is navigation, not an approval gate for necessary in-scope adjacent edits.
 
-For tasks declaring the enhanced delivery protocol, load [Delivery Protocol](../delivery-protocol/SKILL.md) and its working-set rules. Read mapped parent criteria and shared constraints, not every linked artifact. For ordinary tasks or legacy diffs, use their actual requirements and evidence; do not manufacture a spec, criterion IDs, or an evidence pack. Load references only when the next decision needs them. A `final-review` ticket goes directly to **Whole-spec acceptance**, not to ordinary implementation.
+For tasks declaring the enhanced delivery protocol, invoke the `delivery-protocol` skill (via the Skill tool when available; see [Delivery Protocol](../delivery-protocol/SKILL.md)) and follow its working-set rules. Read mapped parent criteria and shared constraints, not every linked artifact. For ordinary tasks or legacy diffs, use their actual requirements and evidence; do not manufacture a spec, criterion IDs, or an evidence pack. Load references only when the next decision needs them. A `final-review` ticket goes directly to **Whole-spec acceptance**, not to ordinary implementation.
 
 The executor may request a bounded, read-only reviewer and, when needed, a technical advisor for this work unit. Pass each only its target, requirements/constraints, accessible references, allowed actions, and return contract. Reviewers/advisors do not edit product code or delegate. Do not give them the entire orchestration manual or implementation history.
 
@@ -37,7 +37,7 @@ Pause only affected work for a material scope/design change, uncertain side effe
 
 ## Review a stable work unit
 
-When the cohesive change is review-ready, use [Parallel Review](../parallel-review/SKILL.md) with **one fresh, read-only reviewer by default**. This caller-selected count overrides that skill's standalone parallel default. Add reviewers only for requested parallel review or a material independent risk that one reviewer cannot responsibly cover.
+When the cohesive change is review-ready, invoke the `parallel-review` skill (via the Skill tool when available; see [Parallel Review](../parallel-review/SKILL.md)) with **one fresh, read-only reviewer by default**. This caller-selected count overrides that skill's standalone parallel default. Add reviewers only for requested parallel review or a material independent risk that one reviewer cannot responsibly cover.
 
 Supply the original requirements, relevant parent criteria/constraints, correct work-unit baseline and diff, and available validation evidence. Ask for independent acceptance coverage, evidence-backed findings, and verification limits. For enhanced tickets, return local criterion judgments separately from partial parent contributions. Inspect changed/deleted tests for weakened assertions; passing tests do not alone establish acceptance.
 

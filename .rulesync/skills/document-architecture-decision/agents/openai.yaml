@@ -1,0 +1,5 @@
+interface:
+  display_name: "Document Architecture Decision"
+  short_description: "Record shipped ADRs, CONTEXT.md updates, and concepts"
+policy:
+  allow_implicit_invocation: false

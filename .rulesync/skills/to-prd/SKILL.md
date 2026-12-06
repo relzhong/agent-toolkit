@@ -1,21 +1,22 @@
 ---
 name: to-prd
 description: >-
-  Publish or update a repo spec through upstream to-spec, preserving confirmed planning decisions, stable acceptance IDs, and layered evidence links. Use /to-prd for the enhanced specification workflow.
+  Publish or update a repo spec through to-spec with confirmed planning decisions, stable acceptance IDs, and layered evidence links.
+disable-model-invocation: true
 targets:
   - '*'
 ---
 
 # To PRD
 
-Load the installed `delivery-protocol` skill once before using the shared references below. Resolve project paths from the target project root, not this skill directory. If a sibling skill link is unavailable, locate that installed skill by name; do not assume an agent-specific installation path.
+Invoke the `delivery-protocol` skill (via the Skill tool when available) once before using the shared references below. Resolve project paths from the target project root, not this skill directory. If a sibling skill link is unavailable, locate that installed skill by name; do not assume an agent-specific installation path.
 
 Use the installed upstream `to-spec` process and template with the local additions below. Read that skill's instructions explicitly; this wrapper is the requested entry, not a request to modify or recursively route back from upstream. Preserve the upstream source unchanged.
 
 ## Prepare
 
 1. Read `docs/agents/issue-tracker.md`, [delivery-context](../delivery-protocol/references/delivery-context.md), and the **Spec** section of [delivery-artifacts](../delivery-protocol/references/delivery-artifacts.md).
-2. Locate the existing spec (`PRD.md` remains valid), related planning, and any evidence index. Reconcile the confirmed discussion with planning; when decisions or temporary references need capture, use the installed `evidence-pack` skill before publishing. Existing evidence is optional; unavailable sources remain explicit gaps, not invented facts.
+2. Locate the existing spec (`PRD.md` remains valid), related planning, and any evidence index. Reconcile the confirmed discussion with planning; when decisions or temporary references need capture, invoke the `evidence-pack` skill (via the Skill tool when available) before publishing. Existing evidence is optional; unavailable sources remain explicit gaps, not invented facts.
 3. Follow upstream exploration and testing-seam decisions. Reuse already-approved seams and requirements without asking again; ask only for a still-unresolved decision. Check confirmed requirements, constraints, reasons, rejected approaches, and known edge cases for a durable destination. Keep proposals and open matters distinct from requirements.
 
 ## Extend before publishing

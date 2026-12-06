@@ -15,7 +15,7 @@ Provide independent inspection and a synthesized report, not another implementat
 
 ## Scope and coverage
 
-Read the requested target and applicable instructions before dispatch. Identify the requirements, stable revision/diff boundary, available evidence, and independent failure domains. A plan or document review uses its own source and correctness criteria; do not require a code diff or executable tests where none apply.
+Read the requested target, applicable instructions, and documented repository or module coding standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, or path-scoped rules) before dispatch. Identify the requirements, stable revision/diff boundary, available evidence, and independent failure domains. A plan or document review uses its own source and correctness criteria; do not require a code diff or executable tests where none apply.
 
 Use the caller's explicit count and angles. For standalone parallel review, default to **two** reviewers; add a third for a materially distinct risk. A workflow reusing this method may select **one** reviewer for an ordinary issue. Honor user-specified counts; do not manufacture generic specialties merely to reach a default number.
 
@@ -27,13 +27,20 @@ For whole-spec review, map all current acceptance requirements and cross-ticket 
 
 Use fresh context unless the user explicitly requests otherwise; disclose inherited context rather than presenting it as independent. Supply each reviewer only:
 
-- The target, stable base/revision, assigned coverage, and original requirements/constraints.
+- The target, stable base/revision, assigned coverage, original requirements/constraints, and applicable repo/module coding standards.
 - Accessible source and validation-evidence pointers; not the author's implementation chat or self-assessment as a substitute for inspection.
 - Read-only/no-delegation scope and the result contract below.
 
 Ask for actionable findings with severity, file/section evidence, the violated requirement or plausible failure path, impact, and smallest safe repair. Distinguish blockers, fixes worth doing now, optional observations, and checks that remain unverified. No findings is a valid result; do not demand a quota or broad best-practice essays. Where the caller requests criterion judgments, include their evidence and limits.
 
 Run independent views concurrently when supported. Reviewers inspect actual sources, reuse valid evidence, and run only missing focused checks. Assign broad/expensive validation once to an authorized owner. Keep the target stable during review; relevant changes invalidate affected conclusions.
+
+### Two-stage review (large diffs and releases)
+
+For large multi-module diffs, release reviews, or whole-spec acceptance where sending the entire raw diff to a deep-reasoning reviewer would dilute focus or waste context, use a two-stage read-only pipeline instead of duplicating full-diff reads (do not use this for ordinary small issues):
+
+1. **Stage 1 — Triage (broad/fast reviewer):** Inspect the full diff (excluding lockfiles, generated files, and static assets), commit log, and original requirements/ACs. Produce a concise **High-Risk Change List** ranked by risk (schema/migrations, state machines & concurrency, auth/trust boundaries, external API contracts, release/config/rollback risks) with exact file paths, symbols/line ranges, and key snippets, plus a brief file-coverage note listing inspected files and skipped low-risk areas.
+2. **Stage 2 — Deep Audit (deep-reasoning reviewer):** Receive the High-Risk Change List, key snippets, and relevant spec/ADR constraints to focus on failure modes, race conditions, invariants, security boundaries, and rollback paths. Keep read access to the repository and raw diff so Stage 2 can spot-check surrounding code or skipped files on demand rather than treating Stage 1's summary as the sole source of truth.
 
 ## Synthesize
 

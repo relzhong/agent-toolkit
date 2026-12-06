@@ -1,0 +1,5 @@
+interface:
+  display_name: "Review Loop Paseo"
+  short_description: "Run issue-owned review-loop orchestration through Paseo"
+policy:
+  allow_implicit_invocation: false

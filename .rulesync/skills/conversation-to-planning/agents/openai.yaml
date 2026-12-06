@@ -1,0 +1,3 @@
+interface:
+  display_name: "Conversation To Planning"
+  short_description: "Capture an implementation-rich discussion into a planning doc"

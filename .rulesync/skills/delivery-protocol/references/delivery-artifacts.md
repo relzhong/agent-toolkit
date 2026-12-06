@@ -73,7 +73,7 @@ Keep already valid records and explicitly supersede changed ones. Durable code p
 
 ## Delivery ticket
 
-Extend the upstream ticket shape. For a local Markdown tracker, retain one file per ticket; for a remote tracker, preserve the same fields in each issue:
+Extend the upstream ticket shape. For a local Markdown tracker, retain one file per ticket; for a remote tracker, preserve the same fields in each issue. When the configured tracker supports native sub-issues and blocking relationships (such as GitHub Issues), link tickets to the parent as sub-issues, record blocking edges natively, and omit the duplicate textual `Blocked by` field:
 
 ```markdown
 # <NN> — <Outcome>
@@ -89,7 +89,7 @@ Protocol source: <toolkit repository and locked revision; project entry link if 
 
 Implements: AC-02 r1, AC-04 r1
 
-Blocked by: <ticket links, or None>
+Blocked by: <ticket links, or None; omit when set as native tracker blocking edges>
 
 ## What to build
 

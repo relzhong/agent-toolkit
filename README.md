@@ -6,17 +6,18 @@
 
 ## 包含什么
 
-**12 个 skills**：11 个工作流技能，以及供它们共享的交付协议。
+**30 个 skills**：12 个工具箱自有工作流/协议技能 + 18 个内嵌的上游精简技能（来自 `mattpocock/skills@v1.3.2`，已统一对齐 `CONTEXT.md`，下游只需引用本仓库单个来源，详见 [docs/upstream-sync.md](docs/upstream-sync.md)）。
 
 | 用途 | Skills |
 | --- | --- |
 | 将想法、讨论或审查发现整理成计划 | `sketch-to-planning`、`conversation-to-planning`、`review-to-planning` |
+| 访谈、领域建模、原型与调研 | `grill-with-docs`、`grill-me`、`grilling`、`domain-modeling`、`codebase-design`、`prototype`、`research` |
 | 保存决策与调查依据 | `evidence-pack` |
-| 编写规格并拆分交付任务 | `to-prd`、`to-issues` |
-| 实现、审查与修复 | `review-loop`、`parallel-review` |
+| 编写规格并拆分交付任务 | `to-prd`、`to-issues`（底层内嵌 `to-spec`、`to-tickets`） |
+| 实现、调试、审查与修复 | `tdd`、`diagnosing-bugs`、`review-loop`、`parallel-review`、`code-review`、`improve-codebase-architecture` |
 | 使用 Paseo 编排工作 | `review-loop-paseo` |
-| 记录实现知识并归档计划 | `document-architecture-decision`、`mark-planning-implemented` |
-| 共享验收与证据规则 | `delivery-protocol` |
+| 交付、复盘与归档 | `pr`、`retro`、`handoff`、`writing-for-agents`、`document-architecture-decision`、`mark-planning-implemented` |
+| 初始化与共享验收协议 | `setup-matt-pocock-skills`、`delivery-protocol` |
 
 **6 条根级规则**：作为项目指令的一部分加载。
 
@@ -31,9 +32,9 @@
 
 ## 快速开始
 
-以下配置已使用 Rulesync 33.0.0 验证。安装本工具箱需要 Rulesync 和 Git；私有仓库访问使用现有 Git 凭据。
+以下配置已使用 Rulesync 40.2.0 验证。安装本工具箱需要 Rulesync 和 Git；私有仓库访问使用现有 Git 凭据。
 
-在项目的 `rulesync.jsonc` 中加入以下配置。已有配置时，合并 `sources`，保留需要的 targets 和其他功能，不重复添加上游来源。示例按 target 分配规则和技能；使用对象形式的 `targets` 时，删除顶层 `features`，将项目已用的其他功能保留在相应 target 中。
+在项目的 `rulesync.jsonc` 中加入以下单个来源即可（已内嵌上游精简技能，消费项目无需再单独声明 `mattpocock/skills`）。已有配置时，合并 `sources`，保留需要的 targets 和其他功能，移除旧的 `mattpocock/skills` 条目避免重复来源。示例按 target 分配规则和技能；使用对象形式的 `targets` 时，删除顶层 `features`，将项目已用的其他功能保留在相应 target 中。
 
 ```jsonc
 {
@@ -61,9 +62,7 @@
         "engineering-workflow",
         "rulesync-authoring"
       ]
-    },
-    { "source": "mattpocock/skills@v1.2.3:skills/engineering" },
-    { "source": "mattpocock/skills@v1.2.3:skills/productivity" }
+    }
   ]
 }
 ```
@@ -76,7 +75,7 @@ rulesync generate --check
 
 `install` 下载到项目的 `.rulesync/{rules,skills}/.curated/`；`generate` 输出各工具使用的指令和技能。将 `rulesync.lock` 纳入版本管理，使团队和 CI 使用相同的来源提交。
 
-配置中的 [Matt Pocock skills](https://github.com/mattpocock/skills) 提供 `to-spec`、`to-tickets`、`grill-with-docs` 等依赖。消费项目必须显式声明这些来源，安装工具箱不会自动安装其上游依赖。
+上游 [Matt Pocock skills](https://github.com/mattpocock/skills) 的精选技能已内嵌在 `.rulesync/skills/` 中并统一使用 `CONTEXT.md` 约定；基线版本、裁剪清单和同步方式见 [docs/upstream-sync.md](docs/upstream-sync.md)。
 
 ## 如何使用
 
@@ -119,9 +118,14 @@ Paseo Lead：派发就绪 issue → Implementation 运行上述闭环 → 接收
 
 普通 issue 默认一个 reviewer；直接请求 `parallel-review` 默认两个，第三个用于额外的实质独立风险，显式人数/视角优先。自动 `review-loop` 到最终整体验收时默认调用并行审查，检查整个功能的要求覆盖和集成状态；不固定再叠加 Architecture Review。人工执行仍要满足同样的验收条件，但是否调用并行审查由用户决定。`to-issues` 生成的 final-review issue 不绑定审查方式。
 
-`parallel-review` 负责审查和综合证据，不另起执行循环。显式 `autofix` 或已授权的修复由现有 writer 处理；reviewer 始终只读。反馈按证据与范围判断，不按票数，也不要求每位 reviewer 都找出问题。
+`parallel-review` 负责审查和综合证据，不另起执行循环；审查前主动发现适用的项目/模块编码规范文档。面对大范围 diff、版本发布审查或大型整体验收时，支持可选的**两阶段只读流水线**（Stage 1 粗筛输出高危变更清单与覆盖说明 → Stage 2 深度红队终审，保留按需回查原始源码的权利；普通单 issue 不启用）。显式 `autofix` 或已授权的修复由现有 writer 处理；reviewer 始终只读。反馈按证据与范围判断，不按票数，也不要求每位 reviewer 都找出问题。
 
-Paseo 的 Implementation 可在当前 issue 内调用 reviewer 和按需技术顾问，不派发其他 issue 或递归创建 agent 树。Architect 处理具体技术难题，需求、范围和权限决定仍需用户授权。Lead 检查完成证据与依赖条件，不逐命令放行或重复技术审查。`review-ready` 是 issue 内部状态；向 Lead 返回的是完整闭环后的结果或真实阻塞。
+Paseo 的 Lead 默认使用**单串行 Implementation writer**，按 issue 边界新建干净会话；仅在同 worktree/同模块小粒度切面且前序回执干净通过时可由 Lead 复用原 writer（最多连续 2 个），并发双 writer 需显式授权且 worktree 与接口无重叠。Implementation 可在当前 issue 内调用 reviewer 和按需技术顾问，不派发其他 issue 或递归创建 agent 树。Architect 处理具体技术难题或作为两阶段终审视角，需求、范围和权限决定仍需用户授权。Lead 检查完成证据与依赖条件，不逐命令放行或重复技术审查。`review-ready` 是 issue 内部状态；向 Lead 返回的是完整闭环后的结果或真实阻塞。
+
+### Paseo 默认 Profiles 模板与多 Host 同步
+
+- 默认模板单一事实源位于 [paseo-plugin/shared/agent-profiles.json](paseo-plugin/shared/agent-profiles.json)，包含 `Lead`、`Implementation`、`Investigation`、`Basic Review`、`Triage Review`（可选两阶段粗筛）、`Architecture Review`、`Implementation backup`、`Daily`。不使用插件时可直接复制该 JSON 使用。
+- 配套轻量插件位于 [paseo-plugin/](paseo-plugin/)，可在 Paseo UI 中预览差异并一键同步到单台或多台已连接 host（默认安全模式仅同步缺失角色与 `notes`/`icon`，保留各 host 已选模型与 provider；也可显式选择全量对齐）。
 
 只要求本次实际需要的 profiles。旧 profile 备注若仍禁止委派或要求每轮修复回 Lead，派发提示需明确与用户选定的新工作流协调，不同时传递矛盾规则；不隐式修改保存的 profiles，也不绕过工具权限。Implementation 缺少子代理工具权限时，可由既有 Lead 显式代派并转发，技术处理仍由 Implementation 负责；无法获得独立审查则报告能力阻塞，不暗中改模型或自审。新 session ID、fork/resume 不等于干净上下文；派发异常先对账，通知缺失不触发重复写入。
 
@@ -179,13 +183,16 @@ rulesync generate --check
 ```text
 .rulesync/
 ├── rules/                  # 共享根级规则
-└── skills/                 # 工作流技能
+└── skills/                 # 30 个技能（12 个自有 + 18 个内嵌上游精简版）
     └── delivery-protocol/
         └── references/     # 交付协议、产物格式与最终验收
+paseo-plugin/               # Paseo 轻量多 host Profile 同步插件（shared/agent-profiles.json 为模板单一事实源）
+docs/
+└── upstream-sync.md        # 上游基线、裁剪清单与 CONTEXT.md 同步记录
 ```
 
 共享变更在本仓库的 `.rulesync/` 源文件中维护，执行 `rulesync generate` 后检查输出。根目录的 `AGENTS.md`、`CLAUDE.md` 是生成文件；其他工具目录不纳入本仓库的版本管理。
 
 发布前在临时消费项目中检查安装、根规则合并、技能资源、相对链接和本地覆盖行为。任务日志与临时产物放在系统临时目录。
 
-上游技能继续由原仓库维护；本仓库负责共享工作流扩展、交付协议和工程规则。
+上游精选技能的同步基线与定向差异记录在 [docs/upstream-sync.md](docs/upstream-sync.md)。

@@ -18,13 +18,5 @@
     "agentsmd": [
       "rules"
     ]
-  },
-  "sources": [
-    {
-      "source": "mattpocock/skills@v1.2.3:skills/engineering"
-    },
-    {
-      "source": "mattpocock/skills@v1.2.3:skills/productivity"
-    }
-  ]
+  }
 }

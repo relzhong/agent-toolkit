@@ -1,7 +1,8 @@
 ---
 name: review-loop-paseo
 description: >-
-  Run review-loop through Paseo with a thin Lead dispatching issues and Implementation owning each issue's review/fix cycle. Use when Paseo orchestration is requested.
+  Run review-loop through Paseo with a thin Lead dispatching issues and Implementation owning each issue's review/fix cycle.
+disable-model-invocation: true
 targets:
   - pi
   - claudecode
@@ -11,14 +12,15 @@ targets:
 
 # Review Loop Paseo
 
-Apply [Review Loop](../review-loop/SKILL.md) once for implementation, findings, validation, and acceptance. This adapter adds Paseo roles and transport, not another review loop. Load the installed `paseo` skill for actual tool contracts. Load delivery-protocol only when the task uses that contract, as described by the shared loop.
+Invoke the `review-loop` skill (via the Skill tool when available; see [Review Loop](../review-loop/SKILL.md)) once for implementation, findings, validation, and acceptance. This adapter adds Paseo roles and transport, not another review loop. Invoke the installed `paseo` skill for actual tool contracts. Invoke `delivery-protocol` only when the task uses that contract, as described by the shared loop.
 
 ## Roles and setup
 
 - **Lead:** dispatches ready issues, tracks dependency/ownership state, handles escalations, checks completion receipts, and organizes whole-spec acceptance. It does not approve every command, re-review every diff, or relay routine review/fix phases.
 - **Implementation:** owns the assigned issue's shared loop, including self-tests, reviewer calls, finding disposition, repairs, and authorized delivery. It may dispatch read-only reviewers/advisors for this issue, not unrelated work or recursive agent trees.
 - **Basic Review:** fresh-context, read-only issue review and warranted narrow re-review.
-- **Architecture Review:** read-only advice for a specific difficult technical question, or a justified architecture view in final parallel review; not a mandatory approval stage.
+- **Triage Review (optional):** fresh-context, read-only Stage 1 coarse triage for large diffs, release reviews, or large whole-spec acceptance (produces the High-Risk Change List and file coverage note); not used for ordinary single issues.
+- **Architecture Review:** read-only advice for a specific difficult technical question, an architecture view in final parallel review, or Stage 2 deep audit in two-stage reviews; not a mandatory approval stage.
 
 Read saved profile notes and materialize the profiles actually needed through the Paseo skill. Preserve explicit provider/model/mode/effort/features. Carry applicable role constraints into the task prompt; if legacy workflow notes forbid delegation or route every repair through the Lead, explicitly reconcile them with this user-selected issue-owned workflow. Do not forward contradictory instructions or edit saved profiles implicitly; tool permissions and explicit user restrictions still apply. The role names above are defaults, not bundled machine configuration. An unused optional profile is not a prerequisite. A required selected profile that cannot start blocks that workstream; report the exact limitation without substituting another provider, self-review, or an unrelated specialist.
 
@@ -38,7 +40,7 @@ Use one active assignment per worker, with a stable ID such as `03/implement/1`.
 
 For multi-ticket implementation, keep the existing default of one commit per accepted issue, with hooks enabled; honor an explicit no-commit instruction. Implementation performs authorized commits after its issue loop passes, without another Lead release. Push/deployment still needs authorization. With no commit, identify a stable patch/tested state instead.
 
-Default to a new Implementation session for each issue, retaining the writer for its repairs. Reuse for tightly related work only with a stated context benefit; normal compaction inside useful ongoing work is allowed. Use fresh review sessions for unrelated issues, not resumed histories. Keep one writer per worktree; when parallel implementation is authorized, preserve the existing maximum of two independent writers (or the user's lower limit), separate worktrees, and no likely overlap in interfaces or coupled behavior.
+Default to **one sequential Implementation writer** at a time and a fresh Implementation session for each issue, retaining the writer for its repairs. Normal compaction inside useful ongoing work is allowed. The Lead may reuse the previous Implementation writer (at most 2 consecutive slices in the same worktree/module) only when the next ready slice is small and tightly coupled AND the prior receipt shows a clean pass (no multi-round rework, architecture escalation, or abnormal recovery); otherwise start a fresh session. Use fresh review sessions for unrelated issues, not resumed histories. Keep one writer per worktree; only when parallel implementation is explicitly authorized may the Lead run up to two independent writers (or the user's lower limit) in separate worktrees with no likely overlap in interfaces or coupled behavior.
 
 ## Results and notifications
 
@@ -60,6 +62,6 @@ The Lead checks required completion evidence and authorized delivery actions, th
 
 Implementation consults Architecture Review only with a concrete question, evidence, and alternatives. Technical advice returns to Implementation. Scope, requirement, permission, or unresolved material-risk decisions go to the Lead for a concise user question; advice cannot replace user authorization. Ordinary repairs and successful authorized operational stages continue without repeated releases. Unexpected effects or uncertain replay stop affected work.
 
-At the whole-spec boundary, the Lead organizes the shared loop's **automatic final parallel review**, after required deterministic checks. Select existing profiles appropriate to the assigned views; do not always append a separate Architecture Review. Findings return to authorized writers for bounded repair and affected revalidation. Record whole-spec acceptance separately from agent completion or specialist opinions.
+At the whole-spec boundary, the Lead organizes the shared loop's **automatic final parallel review**, after required deterministic checks. Select existing profiles appropriate to the assigned views; do not always append a separate Architecture Review. For large whole-spec or release-scale diffs, the Lead may use `parallel-review`'s **Two-stage review** (`Triage Review` for Stage 1 coarse risk extraction → `Architecture Review` for Stage 2 deep audit). Findings return to authorized writers for bounded repair and affected revalidation. Record whole-spec acceptance separately from agent completion or specialist opinions.
 
 Keep the Lead's current-state index limited to dependencies, owners, results, decisions needing action, and evidence pointers. At a safe batch boundary, use supported controller handoff if renewal is needed; never restart active workers just to refresh context. Report milestones and real blockers, not every internal handoff. Claim savings only when observed; this adapter does not promise automatic cross-session scheduling or lower cost.

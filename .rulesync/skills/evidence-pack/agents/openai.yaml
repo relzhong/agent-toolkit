@@ -1,0 +1,3 @@
+interface:
+  display_name: "Evidence Pack"
+  short_description: "Sync confirmed decisions and retain layered evidence"

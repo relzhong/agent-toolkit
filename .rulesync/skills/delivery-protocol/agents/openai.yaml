@@ -1,0 +1,3 @@
+interface:
+  display_name: "Delivery Protocol"
+  short_description: "Shared acceptance, evidence, and completion contract"

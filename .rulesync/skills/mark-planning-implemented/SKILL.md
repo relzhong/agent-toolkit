@@ -1,7 +1,8 @@
 ---
 name: mark-planning-implemented
 description: >-
-  Add a final implemented status note to an existing `docs/planning/` markdown file after the planned work has shipped. Use when the user wants to mark a planning doc as finished, move it to the implemented planning archive, and link to the resulting GitHub issues, ADRs, concept docs, PRs, or other durable implementation references.
+  Mark a shipped planning doc as implemented, archive it under `docs/planning/implemented/`, and link delivery references.
+disable-model-invocation: true
 ---
 
 # Mark Planning Implemented

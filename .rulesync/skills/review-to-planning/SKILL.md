@@ -1,7 +1,8 @@
 ---
 name: review-to-planning
 description: >-
-  Convert an architecture review finding, refactoring candidate, module-depth critique, or technical review report into an implementation-aware planning document under `docs/planning/`. Use when the user wants to preserve architectural intent from `docs/review/`, HTML reports, review notes, or diagnostic findings before turning the work into issues, ADRs, or code.
+  Convert an architecture review finding or refactor report into an implementation-aware planning doc under `docs/planning/`.
+disable-model-invocation: true
 ---
 
 # Review To Planning

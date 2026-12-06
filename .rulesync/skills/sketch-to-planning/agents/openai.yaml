@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sketch To Planning"
+  short_description: "Turn a raw feature idea into a lightweight planning doc"
+policy:
+  allow_implicit_invocation: false
