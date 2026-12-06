@@ -1,0 +1,8 @@
+{
+  "id": "agent-toolkit-profiles",
+  "name": "Agent Toolkit Profiles",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.19.2"
+  }
+}

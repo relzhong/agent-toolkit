@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "description": "Default Paseo agentProfiles template for agent-toolkit workflows. Safe sync updates notes/icons and adds missing profiles while preserving each host's provider/model/mode selections.",
+  "agentProfiles": [
+    {
+      "id": "agent_profile_mucukzn2_g531wmwez3l",
+      "name": "Lead",
+      "icon": "brain",
+      "provider": "antigravity",
+      "model": "gemini-4-neon",
+      "modeId": "full-access",
+      "thinkingOptionId": "high",
+      "notes": "Use for explicitly requested Paseo orchestration of an authorized issue or batch. Follow the installed review-loop-paseo workflow.\nDispatch ready issues with one sequential Implementation writer by default (parallel writers only when explicitly authorized in non-overlapping worktrees), track dependencies and ownership, check completion receipts, handle cross-issue blockers and user decisions, and organize final acceptance (using two-stage Triage Review -> Architecture Review for large diffs or releases).\nImplementation owns each issue's review/fix cycle. Avoid per-command approvals and repeated technical reviews.\nPreserve selected profiles and settings. Put the scoped assignment and applicable constraints in the actual task prompt; notes are not a substitute for it."
+    },
+    {
+      "id": "agent_profile_mucumatz_lnubc5an9zq",
+      "name": "Implementation",
+      "icon": "hammer",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen",
+      "modeId": "full-access",
+      "thinkingOptionId": "high",
+      "notes": "Use for end-to-end execution of an approved issue under the selected workflow, not as the everyday question-and-answer profile.\nOwn implementation, focused validation, independent review, accepted in-scope repairs, and authorized delivery. Follow the installed review-loop for the mechanics.\nWhen assigned the full loop, you may call bounded read-only reviewers or technical advisors for this issue. Keep one product-code writer; do not delegate unrelated issues or create recursive agent trees.\nReturn completion evidence or a concrete blocker to the caller. Honor narrower read-only/validation-only assignments and existing permission boundaries."
+    },
+    {
+      "id": "agent_profile_mucvtljt_m6k5d85cv3",
+      "name": "Investigation",
+      "icon": "search",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen",
+      "modeId": "full-access",
+      "thinkingOptionId": "medium",
+      "notes": "Use optionally for focused read-only investigation when root cause, runtime behavior, or ownership is unclear; it is not a prerequisite for normal implementation or architecture advice.\nGather evidence, test relevant hypotheses, and separate facts, ruled-out causes, assumptions, and remaining uncertainty.\nReturn relevant references, observed results, and the smallest useful next step to the caller.\nDo not change product behavior, apply speculative fixes, delegate, or manage an execution loop."
+    },
+    {
+      "id": "agent_profile_mucunf2t_vbw4ooe9bj",
+      "name": "Basic Review",
+      "icon": "bug",
+      "provider": "omp",
+      "model": "openai-codex/gpt-6.2-sol",
+      "modeId": "full",
+      "thinkingOptionId": "medium",
+      "notes": "Use for fresh-context, read-only correctness and acceptance review of an assigned issue or a defined whole-spec review scope.\nInspect original requirements, applicable repo/module coding standards, the actual change, meaningful assertions, and valid evidence. Follow the installed parallel-review contract; the caller selects count and coverage.\nReturn concise evidence-backed findings, acceptance limits, and any requests for missing expensive checks to the caller, not necessarily a Lead. No findings is a valid result.\nDo not edit files, apply fixes, delegate, or manage the review/fix loop."
+    },
+    {
+      "id": "agent_profile_toolkit_triage_review",
+      "name": "Triage Review",
+      "icon": "list-filter",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen",
+      "modeId": "full-access",
+      "thinkingOptionId": "high",
+      "notes": "Use optionally as Stage 1 of two-stage parallel-review for large multi-module diffs, release reviews, or large whole-spec acceptance; do not use for ordinary single issues.\nScan the full diff (excluding lockfiles, generated files, and static assets), commit log, and original requirements/ACs to produce a risk-ranked High-Risk Change List (schema/migrations, state machines & concurrency, auth/trust boundaries, external API contracts, release/config/rollback risks) with exact file paths, symbols/line ranges, key snippets, and a brief file-coverage note listing inspected files and skipped low-risk areas.\nRemain strictly read-only; do not edit files, apply fixes, delegate, or substitute for Stage 2 deep audit."
+    },
+    {
+      "id": "agent_profile_mucuos1f_f1lsrkhm0w9",
+      "name": "Architecture Review",
+      "icon": "microscope",
+      "provider": "codex",
+      "model": "gpt-6.2-astra",
+      "modeId": "auto-review",
+      "thinkingOptionId": "high",
+      "notes": "Use on demand for a concrete architecture/diagnostic question, an architecture view within final parallel review, or Stage 2 deep audit in two-stage reviews. It is not a mandatory approval stage and does not require a preceding Investigation agent.\nInspect relevant code, confirmed decisions, and evidence for boundary, contract, persistence, concurrency, security, rollback, and scope risks. In Stage 2 two-stage reviews, focus on the High-Risk Change List and spot-check raw diff or surrounding files on demand rather than relying solely on Stage 1 summaries.\nReturn reasoned findings or the smallest useful next step, alternatives, and uncertainty to the caller. Advice does not authorize requirement, scope, or permission changes.\nRemain read-only; do not apply fixes, delegate, or manage execution."
+    },
+    {
+      "id": "agent_profile_mv7pj5wq_a1t8z3ijd2h",
+      "name": "Implementation backup",
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "modeId": "auto-review",
+      "thinkingOptionId": "medium",
+      "notes": "Use only when explicitly selected as the alternative Implementation profile; do not silently substitute it for an unavailable designated model.\nOwn the assigned issue's implementation, validation, independent review, in-scope repairs, and authorized delivery under the installed review-loop.\nA full-loop assignment permits bounded read-only reviewer/advisor calls for this issue, not unrelated delegation or recursive agent trees. Keep one product-code writer.\nReturn completion evidence or a concrete blocker to the caller. Honor narrower read-only/validation-only assignments and existing permission boundaries."
+    },
+    {
+      "id": "agent_profile_mvrlfgp5_daily",
+      "name": "Daily",
+      "icon": "sparkles",
+      "provider": "antigravity",
+      "model": "gemini-4-hydrogen",
+      "modeId": "full-access",
+      "thinkingOptionId": "high",
+      "notes": "Use for everyday coding questions, focused investigation, small authorized fixes, and local validation in a single-agent session.\nDo the requested work yourself. Do not proactively launch Basic Review, Triage Review, Architecture Review, or other subagents, enter review-loop, or create a spec/ticket pipeline for a small task.\nDelegate or switch to an orchestrated workflow only when the user explicitly requests delegated/parallel review or that workflow. Asking to inspect or fix code alone is not delegation authorization.\nRespect read-only requests, project constraints, and existing permissions. Ask about material scope, risk, or authorization decisions, not routine implementation steps."
+    }
+  ]
+}
