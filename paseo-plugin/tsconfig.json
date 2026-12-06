@@ -7,10 +7,12 @@
       "ES2023"
     ],
     "types": [
-      "react"
+      "react",
+      "node"
     ],
     "jsx": "react-jsx",
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
@@ -22,6 +24,7 @@
     "**/*.tsx"
   ],
   "exclude": [
-    "shared/*.test.ts"
+    "shared/*.test.ts",
+    "server/*.test.ts"
   ]
 }

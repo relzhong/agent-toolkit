@@ -125,7 +125,7 @@ Paseo 的 Lead 默认使用**单串行 Implementation writer**，按 issue 边�
 ### Paseo 默认 Profiles 模板与多 Host 同步
 
 - 默认模板单一事实源位于 [paseo-plugin/shared/agent-profiles.json](paseo-plugin/shared/agent-profiles.json)，包含 `Lead`、`Implementation`、`Investigation`、`Basic Review`、`Triage Review`（可选两阶段粗筛）、`Architecture Review`、`Implementation backup`、`Daily`。不使用插件时可直接复制该 JSON 使用。
-- 配套轻量插件位于 [paseo-plugin/](paseo-plugin/)，可在 Paseo UI 中预览差异并一键同步到单台或多台已连接 host（默认安全模式仅同步缺失角色与 `notes`/`icon`，保留各 host 已选模型与 provider；也可显式选择全量对齐）。
+- 配套轻量插件位于 [paseo-plugin/](paseo-plugin/)，打开设置页时自动从 GitHub `main` 拉取最新 `agent-profiles.json`（并提供手动 **Refresh** 按钮，离线或失败时自动回退到内置副本），可在 Paseo UI 中预览差异并一键同步到单台或多台已连接 host（默认安全模式仅同步缺失角色与 `notes`/`icon`，保留各 host 已选模型与 provider；也可显式选择全量对齐）。
 
 只要求本次实际需要的 profiles。旧 profile 备注若仍禁止委派或要求每轮修复回 Lead，派发提示需明确与用户选定的新工作流协调，不同时传递矛盾规则；不隐式修改保存的 profiles，也不绕过工具权限。Implementation 缺少子代理工具权限时，可由既有 Lead 显式代派并转发，技术处理仍由 Implementation 负责；无法获得独立审查则报告能力阻塞，不暗中改模型或自审。新 session ID、fork/resume 不等于干净上下文；派发异常先对账，通知缺失不触发重复写入。
 

@@ -4,6 +4,7 @@ import {
   getPaseoClient,
   useHosts,
   usePaseo,
+  useRpc,
 } from "@getpaseo/plugin/client";
 import {
   ScrollView,
@@ -14,7 +15,7 @@ import {
   SettingsSelect,
   useToast,
 } from "@getpaseo/plugin/client/ui";
-import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import {
@@ -24,6 +25,7 @@ import {
   type SyncMode,
   planProfileSync,
 } from "../shared/profiles";
+import { fetchRemoteCatalogRpc } from "../shared/remote-catalog-rpc";
 
 const SYNC_MODE_OPTIONS: readonly { label: string; value: SyncMode }[] = [
   { label: "Safe (keep each host's provider & model)", value: "safe" },
@@ -58,15 +60,37 @@ function formatError(error: unknown): string {
   return String(error);
 }
 
+function formatTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
 export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps) {
   const currentClient = usePaseo();
   const configuredHosts = useHosts();
+  const fetchLatestCatalog = useRpc(fetchRemoteCatalogRpc);
   const queryClient = useQueryClient();
   const toast = useToast();
 
   const [mode, setMode] = useState<SyncMode>("safe");
   const [previewHostId, setPreviewHostId] = useState<string>(host.id);
   const [lastBatchSummary, setLastBatchSummary] = useState<string | null>(null);
+
+  const remoteCatalogQuery = useQuery({
+    queryKey: ["agent-toolkit-profiles", "remote-catalog"],
+    queryFn: () => fetchLatestCatalog({}),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const activeProfiles =
+    remoteCatalogQuery.data?.ok === true
+      ? remoteCatalogQuery.data.profiles
+      : DEFAULT_AGENT_PROFILES;
+
+  const isUsingRemote = remoteCatalogQuery.data?.ok === true;
 
   const targets = useMemo<HostSyncTarget[]>(() => {
     const seen = new Set<string>();
@@ -115,7 +139,7 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
         const query = hostQueries[index];
         const plan =
           query?.data !== undefined
-            ? planProfileSync(query.data, DEFAULT_AGENT_PROFILES, mode)
+            ? planProfileSync(query.data, activeProfiles, mode)
             : null;
         return {
           target,
@@ -123,7 +147,7 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
           plan,
         };
       }),
-    [targets, hostQueries, mode],
+    [targets, hostQueries, activeProfiles, mode],
   );
 
   const syncHostMutation = useMutation({
@@ -132,7 +156,7 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
       const { config } = await client.config.get();
       const plan = planProfileSync(
         (config.agentProfiles ?? []) as HostAgentProfile[],
-        DEFAULT_AGENT_PROFILES,
+        activeProfiles,
         mode,
       );
       if (!plan.hasChanges) {
@@ -170,7 +194,7 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
           const { config } = await client.config.get();
           const plan = planProfileSync(
             (config.agentProfiles ?? []) as HostAgentProfile[],
-            DEFAULT_AGENT_PROFILES,
+            activeProfiles,
             mode,
           );
           if (!plan.hasChanges) {
@@ -235,6 +259,33 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
   const onlineCount = targets.filter((target) => target.status === "online").length;
   const busy = syncHostMutation.isPending || syncAllMutation.isPending;
 
+  const sourceHint = remoteCatalogQuery.isFetching
+    ? "Checking GitHub main for latest agent-profiles.json..."
+    : isUsingRemote && remoteCatalogQuery.data?.ok
+      ? `Using GitHub main (${activeProfiles.length} profiles · fetched at ${formatTime(remoteCatalogQuery.data.fetchedAt)}). Unrelated custom profiles on each host are preserved.`
+      : remoteCatalogQuery.data && !remoteCatalogQuery.data.ok
+        ? `Using bundled fallback (${activeProfiles.length} profiles). Remote check failed: ${remoteCatalogQuery.data.error}`
+        : remoteCatalogQuery.isError
+          ? `Using bundled fallback (${activeProfiles.length} profiles). Remote check failed: ${formatError(remoteCatalogQuery.error)}`
+          : `Using bundled fallback (${activeProfiles.length} profiles).`;
+
+  const handleRefreshRemote = async () => {
+    const result = await remoteCatalogQuery.refetch();
+    if (result.data?.ok) {
+      toast.show(`Loaded ${result.data.profiles.length} profile(s) from GitHub main.`, {
+        variant: "success",
+      });
+    } else {
+      const reason =
+        result.data && !result.data.ok
+          ? result.data.error
+          : result.error
+            ? formatError(result.error)
+            : "Unknown error";
+      toast.error(`Using bundled fallback: ${reason}`);
+    }
+  };
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.colors.surface0 }}
@@ -242,9 +293,14 @@ export function ProfileSyncSettings({ theme, host, layout }: PluginSurfaceProps)
     >
       <SettingsSection title="Template Source">
         <SettingsCard>
-          <SettingsRow
-            label="Bundled agent-toolkit profiles"
-            hint={`${DEFAULT_AGENT_PROFILES.length} canonical profiles from shared/agent-profiles.json. Unrelated custom profiles on each host are preserved.`}
+          <SettingsAction
+            label={isUsingRemote ? "GitHub main (latest)" : "Bundled template (fallback)"}
+            hint={sourceHint}
+            actionLabel={remoteCatalogQuery.isFetching ? "Checking..." : "Refresh"}
+            onPress={() => {
+              void handleRefreshRemote();
+            }}
+            disabled={busy || remoteCatalogQuery.isFetching}
           />
           <SettingsSelect
             label="Sync mode"

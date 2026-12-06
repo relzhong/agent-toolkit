@@ -7,12 +7,14 @@
     "paseo-plugin.json",
     "OVERVIEW.md",
     "index.client.tsx",
+    "index.server.ts",
     "client/",
+    "server/",
     "shared/"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test shared/profiles.test.ts"
+    "test": "node --experimental-strip-types --test shared/profiles.test.ts server/remote-catalog.test.ts"
   },
   "devDependencies": {
     "@getpaseo/plugin": "0.19.2",
