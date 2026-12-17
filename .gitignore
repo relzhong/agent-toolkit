@@ -9,4 +9,4 @@
 /rulesync.local.jsonc
 /.rulesync/rules/.curated/
 /.rulesync/skills/.curated/
-/paseo-plugin/node_modules/
+/paseo-plugins/*/node_modules/

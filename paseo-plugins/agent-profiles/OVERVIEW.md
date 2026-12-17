@@ -6,7 +6,7 @@ Synchronize the canonical `agent-toolkit` Paseo agent profiles to one or more co
 
 The plugin registers a settings screen under Settings > Plugins > Agent Toolkit Profiles and a global Command Center action.
 
-When the settings screen opens (or when you click Refresh), the server handler fetches the latest `paseo-plugin/shared/agent-profiles.json` from `https://raw.githubusercontent.com/relzhong/agent-toolkit/main/paseo-plugin/shared/agent-profiles.json` and validates it against the plugin's Zod schema. If the host is offline or the fetch fails, the plugin falls back automatically to the copy bundled inside `shared/agent-profiles.json`.
+When the settings screen opens (or when you click Refresh), the server handler fetches the latest `paseo-plugins/agent-profiles/shared/agent-profiles.json` from `https://raw.githubusercontent.com/relzhong/agent-toolkit/main/paseo-plugins/agent-profiles/shared/agent-profiles.json` and validates it against the plugin's Zod schema. If the host is offline or the fetch fails, the plugin falls back automatically to the copy bundled inside `shared/agent-profiles.json`.
 
 For each online host, it reads `agentProfiles` through the Paseo SDK (`config.get`), computes a non-destructive diff against the active template, previews the additions and updates, and writes changes only after you click Sync (`config.patch`).
 

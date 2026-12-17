@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AgentProfileTemplateSchema } from "./profiles.ts";
 
 export const REMOTE_CATALOG_URL =
-  "https://raw.githubusercontent.com/relzhong/agent-toolkit/main/paseo-plugin/shared/agent-profiles.json";
+  "https://raw.githubusercontent.com/relzhong/agent-toolkit/main/paseo-plugins/agent-profiles/shared/agent-profiles.json";
 
 export const fetchRemoteCatalogRpc = defineRpc({
   name: "profiles.fetch-latest",
