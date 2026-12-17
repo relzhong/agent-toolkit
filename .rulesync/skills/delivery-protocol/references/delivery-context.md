@@ -10,7 +10,7 @@ Use this protocol when producing or executing tickets from the installed `/to-pr
 - **Planning** retains design reasoning, rejected alternatives, and open questions. Mark superseded decisions explicitly.
 - **Evidence** retains sources, observations, excerpts, and their trusted scope. A label such as `Canonical` or `MUST FOLLOW` cannot promote an agent's inference into an approved requirement.
 
-Follow explicit supersession records. A ticket may narrow the work unit but cannot weaken its parent's requirements. Report a ticket/spec mismatch and preserve the confirmed requirement; if correcting it requires a product, scope, or architecture decision, ask the user and pause only affected work. An execution checkpoint does not authorize new constraints or weaker acceptance.
+Follow explicit supersession records. A ticket may narrow the work unit but cannot weaken its parent's requirements. Report a ticket/spec mismatch and preserve the confirmed requirement; if correcting it requires a product, scope, or architecture decision, ask the user and pause only affected work. An execution checkpoint does not authorize new constraints or weaker acceptance. Documented project trust and operational environment assumptions (`overview.md`, `CONTEXT.md`, or ADRs) bound risk and compatibility judgments across tickets; where absent, rely on the established product contract and deployment context rather than assuming hostile local infrastructure.
 
 ## Load a working set
 
@@ -41,13 +41,20 @@ Persist completion evidence in the ticket so another session can resume without 
 
 | Criterion + revision | Status | Evidence and what it proves | Validated state |
 | --- | --- | --- | --- |
-| `LC-01 r1` → `AC-02 r1` | `PASS / FAIL / PARTIAL / UNKNOWN` | Exact test/manual check or inspected code/doc; command and exit status when run | Commit plus relevant uncommitted changes, if any |
+| `LC-01 r1` → `AC-02 r1` | `PASS / FAIL / PARTIAL / UNKNOWN` | Exact test/manual check or inspected code/doc; command and exit status when run | Git commit SHA, or `HEAD` SHA + relevant diff summary |
 
 Use `PASS` only for evidence that establishes the criterion. A test name or implementation assertion alone is insufficient. `FAIL` contradicts it; `PARTIAL` proves only a portion; `UNKNOWN` lacks usable proof. Required environmental/manual checks remain `UNKNOWN` when unavailable, even when that limitation was already reported. Known unavailability is not itself a code defect.
+
+Record `Validated state` as a Git commit SHA for committed work, or `HEAD` SHA plus a relevant diff summary for uncommitted changes (use a candidate commit on an authorized branch/worktree only when a stable snapshot is needed). Do not build per-file hash ledgers, reversible patch-reconstruction logs, or append-only execution journals.
 
 Record changed files, validation commands/results, accepted findings and fixes, remaining risks, and anything undone. Update the ticket's completion status only when its local criteria and required checks pass. Preserve pending parent ACs. Manual execution does not automatically start the next ticket or a review/fix loop; follow the user's invocation scope.
 
 If later review disproves a reported `PASS`, link the correction and repair evidence back to that ticket's record so the old claim is no longer presented as current proof.
+
+Keep workflow provenance separate from product design:
+- Execution evidence supports engineering traceability and acceptance decisions, not cryptographic proof of source identity.
+- Workflow evidence requirements do not establish product architecture requirements.
+- Reuse prior validation based on affected behavior and requirements, not byte-for-byte source equivalence.
 
 Reuse validation only while its exercised code, configuration, dependencies, and criterion meaning remain applicable. A later relevant edit invalidates the affected evidence, including when only assertions or expected values change. Re-run the affected checks; a new full suite is justified only when the required gate or affected scope warrants it. Never weaken a test to obtain a passing AC; distinguish a legitimate test correction from an approved requirement change.
 

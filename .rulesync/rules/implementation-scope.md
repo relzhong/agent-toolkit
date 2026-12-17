@@ -6,15 +6,9 @@ targets:
 
 # Implementation Scope
 
-Treat the task and approved plan as the scope contract.
+Treat the task and approved plan as the scope contract. Implementation may derive ordinary details, but must not silently expand architecture, constraints, or threat assumptions.
 
-- Resolve ordinary implementation details using existing project conventions and the approved design.
-- Do not turn discovered concerns into new requirements.
-- New configuration, environment variables, feature flags, policy layers, dependencies, or extension mechanisms must be justified by an explicit requirement or an established project convention. A hypothetical benefit alone is insufficient.
-- Preserve the project's existing trust boundaries and configuration model unless the task explicitly changes them.
-- If a concern can be resolved within the approved design, resolve it.
-- If resolving a concern requires a material design or scope change, explain the concrete trigger, impact, and smallest proposed change before implementing that change.
-- Continue unaffected work. If the concern invalidates the planned behavior or a key assumption, pause only the affected part.
-- Report optional improvements separately; do not implement them without authorization.
-
-Implementation may fill in details, but must not silently expand scope.
+- **Ordinary derivation vs. architectural authorization**: Derive ordinary implementation details (including domain schemas, standard configuration entries, or localized dependencies naturally required by the task) from approved requirements and established project architecture. Goal or implementation authorization—even with terms like "safe", "idempotent", or "recoverable"—does not automatically authorize new material architectural commitments, second state authorities, tighter external compatibility constraints, or a harsher threat model. Relevance to a requirement is neither mechanism necessity nor architectural authorization.
+- **No contagion from pre-existing hardening**: Justify new configuration, environment variables, feature flags, policy layers, dependencies, or extension mechanisms by an explicit requirement or established project convention. Hypothetical benefits and pre-existing defensive patterns in nearby modules (such as legacy digests, shadow ledgers, or strict version/field lock-ins) do not by themselves authorize extending those mechanisms or restrictions into new work.
+- **Preserve trust boundaries and escalate material commitments**: Preserve the project's declared trust boundaries and configuration model unless the task explicitly changes them. Resolve concerns within the approved design when possible; do not turn discovered concerns into new requirements. If a concern requires a new architectural commitment, external compatibility constraint, or scope change, explain the concrete trigger, impact, and smallest proposed change before implementing it.
+- **Keep unaffected work moving**: Continue unaffected work; pause only the part whose planned behavior or key assumption is invalidated. Report optional improvements separately without implementing them.
