@@ -122,10 +122,10 @@ Paseo Lead：派发就绪 issue → Implementation 运行上述闭环 → 接收
 
 Paseo 的 Lead 默认使用**单串行 Implementation writer**，按 issue 边界新建干净会话；仅在同 worktree/同模块小粒度切面且前序回执干净通过时可由 Lead 复用原 writer（最多连续 2 个），并发双 writer 需显式授权且 worktree 与接口无重叠。Implementation 可在当前 issue 内调用 reviewer 和按需技术顾问，不派发其他 issue 或递归创建 agent 树。Architect 处理具体技术难题或作为两阶段终审视角，需求、范围和权限决定仍需用户授权。Lead 检查完成证据与依赖条件，不逐命令放行或重复技术审查。`review-ready` 是 issue 内部状态；向 Lead 返回的是完整闭环后的结果或真实阻塞。
 
-### Paseo 默认 Profiles 模板与多 Host 同步
+### Paseo 插件集合（`paseo-plugins/`）
 
-- 默认模板单一事实源位于 [paseo-plugin/shared/agent-profiles.json](paseo-plugin/shared/agent-profiles.json)，包含 `Lead`、`Implementation`、`Investigation`、`Basic Review`、`Triage Review`（可选两阶段粗筛）、`Architecture Review`、`Implementation backup`、`Daily`。不使用插件时可直接复制该 JSON 使用。
-- 配套轻量插件位于 [paseo-plugin/](paseo-plugin/)，打开设置页时自动从 GitHub `main` 拉取最新 `agent-profiles.json`（并提供手动 **Refresh** 按钮，离线或失败时自动回退到内置副本），可在 Paseo UI 中预览差异并一键同步到单台或多台已连接 host（默认安全模式仅同步缺失角色与 `notes`/`icon`，保留各 host 已选模型与 provider；也可显式选择全量对齐）。
+- **Profile 多 Host 同步（[paseo-plugins/agent-profiles/](paseo-plugins/agent-profiles/)）**：默认模板单一事实源位于 [paseo-plugins/agent-profiles/shared/agent-profiles.json](paseo-plugins/agent-profiles/shared/agent-profiles.json)，包含 `Lead`、`Implementation`、`Investigation`、`Basic Review`、`Triage Review`（可选两阶段粗筛）、`Architecture Review`、`Implementation backup`、`Daily`。打开设置页自动拉取 GitHub `main` 最新模板（离线自动回退内置副本），支持安全模式（保留各 host 模型/订阅）与全量对齐一键同步多台在线 host。
+- **多仓子目录 Git 视图（[paseo-plugins/subrepo-git/](paseo-plugins/subrepo-git/)）**：面向根目录非 Git 仓库的 monorepo，提供只读 Explorer 面板展示子目录 Git 仓库的分支、ahead/behind、变更计数与可展开文件列表。严格按项目白名单开启（未启用项目零扫描），仅手动刷新（无后台轮询），并使用 `git --no-optional-locks` 避免与并发 Agent 争抢锁。
 
 只要求本次实际需要的 profiles。旧 profile 备注若仍禁止委派或要求每轮修复回 Lead，派发提示需明确与用户选定的新工作流协调，不同时传递矛盾规则；不隐式修改保存的 profiles，也不绕过工具权限。Implementation 缺少子代理工具权限时，可由既有 Lead 显式代派并转发，技术处理仍由 Implementation 负责；无法获得独立审查则报告能力阻塞，不暗中改模型或自审。新 session ID、fork/resume 不等于干净上下文；派发异常先对账，通知缺失不触发重复写入。
 
@@ -186,7 +186,9 @@ rulesync generate --check
 └── skills/                 # 30 个技能（12 个自有 + 18 个内嵌上游精简版）
     └── delivery-protocol/
         └── references/     # 交付协议、产物格式与最终验收
-paseo-plugin/               # Paseo 轻量多 host Profile 同步插件（shared/agent-profiles.json 为模板单一事实源）
+paseo-plugins/
+├── agent-profiles/         # 多 host Agent Profiles 同步插件（含 shared/agent-profiles.json 模板源）
+└── subrepo-git/            # 非 Git 根目录 monorepo 的只读子仓 Git Explorer 面板插件
 docs/
 └── upstream-sync.md        # 上游基线、裁剪清单与 CONTEXT.md 同步记录
 ```

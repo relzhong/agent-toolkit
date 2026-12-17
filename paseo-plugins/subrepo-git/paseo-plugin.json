@@ -1,0 +1,8 @@
+{
+  "id": "subrepo-git",
+  "name": "Subrepo Git",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.20.3"
+  }
+}
