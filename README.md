@@ -106,8 +106,8 @@ rulesync generate --check
 | 层 | 负责什么 |
 | --- | --- |
 | `delivery-protocol` | 需求、轻量 Git 证据（commit/HEAD SHA 与差异摘要）、完成与整体验收条件；不绑定 agent 角色、人数或通知机制 |
-| `review-loop` | 当前执行者实现、自测、调用干净上下文 reviewer、按删除优先与单轮修复上限处理反馈并验证；不要求另建 Lead |
-| `review-loop-paseo` | 在共享闭环上增加薄 Lead（轻量状态板与至多一次简化重定向后转人工）、saved profiles、派发、通知与恢复 |
+| `review-loop` | 当前执行者实现、自测、以 `Review Mode: Execution` 调用干净上下文 reviewer、按封闭清单与删除优先执行主修复及受控单调残留修复；不要求另建 Lead |
+| `review-loop-paseo` | 在共享闭环上增加薄 Lead（轻量状态板、封闭清单派发、与残留修复互斥的单次简化重定向后转人工）、saved profiles、派发、通知与恢复 |
 
 普通会话或受委派执行者都能运行通用闭环：
 
@@ -118,9 +118,9 @@ Paseo Lead：派发就绪 issue → Implementation 运行上述闭环 → 接收
 
 普通 issue 默认一个 reviewer；直接请求 `parallel-review` 默认两个，第三个用于额外的实质独立风险，显式人数/视角优先。自动 `review-loop` 到最终整体验收时默认调用并行审查，检查整个功能的要求覆盖和集成状态；不固定再叠加 Architecture Review。人工执行仍要满足同样的验收条件，但是否调用并行审查由用户决定。`to-issues` 生成的 final-review issue 不绑定审查方式。
 
-`parallel-review` 负责对称审查（需求满足、真实信任边界内风险，以及是否引入未授权架构承诺、影子控制面或兼容性锁死）与综合证据，不另起执行循环；审查前主动发现适用的项目/模块编码规范文档。面对大范围 diff、版本发布审查或大型整体验收时，支持可选的**两阶段只读流水线**（Stage 1 粗筛同时输出正确性/安全高危项与过度锁死/复杂度热点及覆盖说明 → Stage 2 深度红队终审，保留按需回查原始源码的权利；普通单 issue 不启用）。显式 `autofix` 或已授权的修复由现有 writer 处理；reviewer 始终只读。反馈按证据与范围判断，不按票数，也不要求每位 reviewer 都找出问题。
+`parallel-review` 负责对称审查（需求满足、真实信任边界内风险，以及是否引入未授权架构承诺、影子控制面或兼容性锁死）与综合证据，不另起执行循环；审查前主动发现适用的项目/模块编码规范文档。输出由调用方显式指定 **`Review Mode`**（绝不交由 reviewer 猜测，且在派发提示中内联契约）：`review-loop` 与自动整体验收必须使用 **`Review Mode: Execution`**（仅输出标注 `in-scope` / `requires-authorization` 的 `Required fixes` 和明确要求的 `Unverified required checks`，不生成也不输出非契约性润色、邻近重构与超边界加固）；用户直接调用 `/parallel-review` 默认使用 **`Review Mode: Standalone`**（可额外输出供人工判断的 `Optional observations`）。无论在哪种流程中向 writer 派发修复（包括 `Standalone` 后的 `autofix` 或 `Lead` 转发），均采用**封闭清单载荷**——只传已采纳的 `in-scope` `Required fixes`，物理剥离可选建议、已拒项及待授权项。面对大范围 diff、版本发布审查或大型整体验收时，支持可选的**两阶段只读流水线**（Stage 1 粗筛同时输出正确性/安全高危项与过度锁死/复杂度热点及覆盖说明 → Stage 2 深度红队终审，保留按需回查原始源码的权利；普通单 issue 不启用）。显式 `autofix` 或已授权的修复由现有 writer 处理；reviewer 始终只读。反馈按证据与范围判断，不按票数，也不要求每位 reviewer 都找出问题。
 
-Paseo 的 Lead 默认使用**单串行 Implementation writer**，按 issue 边界新建干净会话；仅在同 worktree/同模块小粒度切面且前序回执干净通过时可由 Lead 复用原 writer（最多连续 2 个），并发双 writer 需显式授权且 worktree 与接口无重叠。Implementation 可在当前 issue 内调用 reviewer 和按需技术顾问，不派发其他 issue 或递归创建 agent 树；普通 issue 审查后对新增/扩展机制优先删除或简化而非层层加壳，且自动修复限于一轮修复加一次必要的窄范围复审，未收敛则保留状态并上报而非提交完成。Lead 收到未收敛上报后最多发出一次面向简化/删除的有界重定向，仍未收敛或涉及架构/兼容性/范围决策时暂停该 issue 并转交人工（HITL），且重启或续会话不重置修复计数。Architect 处理具体技术难题或作为两阶段终审视角，需求、范围和权限决定仍需用户授权。Lead 维护轻量状态板（依赖、归属、阶段/修复计数、Git 指针、待决事项与证据链接），检查完成证据与依赖条件，不逐命令放行或重复技术审查。`review-ready` 是 issue 内部状态；向 Lead 返回的是完整闭环后的结果或真实阻塞。
+Paseo 的 Lead 默认使用**单串行 Implementation writer**，按 issue 边界新建干净会话；仅在同 worktree/同模块小粒度切面且前序回执干净通过时可由 Lead 复用原 writer（最多连续 2 个），并发双 writer 需显式授权且 worktree 与接口无重叠。Implementation 可在当前 issue 内调用 reviewer 和按需技术顾问，不派发其他 issue 或递归创建 agent 树；普通 issue 审查后只对已采纳的 `in-scope` `Required fixes` 动手（`requires-authorization` 项暂停上报，新增/扩展机制优先删除或简化），自动修复采用“一次 `Primary Fix` + 必要的 `Narrow Re-review` + 一个互斥次级槽位”：若窄复审确认同行为切片内单调收敛，Implementation 可自主执行至多一次受边界约束的 `Residual Fix` 并经同 reviewer 三问式 `Residual Closure Verification` 闭环；否则停止自动修复并保留状态上报。Lead 的单次面向简化/删除重定向与 `Residual Fix` 互斥，仅用于 `Primary Fix` 后因机制膨胀卡住的上报；若次级槽位已消耗、闭环失败或涉及 `requires-authorization`/范围决策，则暂停该 issue 并直接转交人工（HITL），且重启或续会话保留槽位状态（`primary` / `secondary-used`）不重置预算。Architect 处理具体技术难题或作为两阶段终审视角，需求、范围和权限决定仍需用户授权。Lead 维护轻量状态板（依赖、归属、阶段/修复槽位状态、Git 指针、待决事项与证据链接），检查完成证据与依赖条件，不逐命令放行或重复技术审查。`review-ready` 是 issue 内部状态；向 Lead 返回的是完整闭环后的结果或真实阻塞。
 
 ### Paseo 插件集合（`paseo-plugins/`）
 
