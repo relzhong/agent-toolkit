@@ -44,10 +44,15 @@ Ask for actionable findings with severity, file/section evidence, impact, smalle
 
 Evaluate questionable mechanisms before proposing additive fixes: if a newly introduced or expanded mechanism is unnecessary for approved requirements, recommend removal; if an existing authoritative component can satisfy the requirement, recommend reuse; otherwise, narrow its scope or constraints before repairing its internal implementation.
 
+**Materiality and proportionality:** Judge both findings and implied repairs against the component's actual purpose, supported operating conditions, resource ownership, and practical consequences:
+- Do not promote low-impact, reasonably recoverable edge cases (especially in local development/test helpers or auxiliary paths) to blocking `Required fixes` solely because a more defensive implementation is possible.
+- Prefer the simplest authorized recovery behavior—such as bounded retry, recreation of disposable/undelivered resources, or clear failure reporting for operator/caller action—over inventing new persistent state tracking, fine-grained resume protocols, or automated recovery engines.
+- Do not infer stronger concurrency, persistence, recovery, or integrity guarantees than the approved product contract requires. Explicit acceptance criteria, committed/user-owned data-safety boundaries, and material behavioral regressions remain blocking.
+
 Embed the active mode contract inline in every dispatched reviewer prompt so fresh-context reviewers do not guess (do not demand a finding quota or broad best-practice essays; where the caller requests criterion judgments, include their evidence and limits):
 
 - **Inline prompt block for `Review Mode: Execution`**:
-  > `Review Mode: Execution` — Active delivery gate whose findings go to an implementation agent. Return **only** `Required fixes` (defects introduced/exposed by the reviewed diff or directly affecting this work unit's behavior/ACs) and `Unverified required checks` (or `No findings`). Do **not** generate or output optional improvements, adjacent refactoring suggestions, style polish, unrelated pre-existing defects or historical observations, or speculative hardening outside declared trust boundaries.
+  > `Review Mode: Execution` — Active delivery gate whose findings go to an implementation agent. Return **only** `Required fixes` (material defects introduced/exposed by the reviewed diff or directly affecting this work unit's behavior/ACs, calibrated to the component's role, resource ownership, and declared product contract) and `Unverified required checks` (or `No findings`). Prefer the simplest authorized recovery (bounded retry, disposable-resource recreation, or clear failure) over new state tracking or stronger unrequested guarantees. Do **not** generate or output optional improvements, adjacent refactoring suggestions, style polish, unrelated pre-existing defects or historical observations, or speculative hardening outside declared trust boundaries.
 - **Inline prompt contract for `Review Mode: Standalone`**: Request `Required fixes`, `Unverified required checks`, and `Optional observations` (for human evaluation).
 
 Contract definitions:

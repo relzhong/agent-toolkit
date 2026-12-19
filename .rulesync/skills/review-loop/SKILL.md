@@ -33,6 +33,13 @@ For cross-module changes, exercise a thin real integrated path early, including 
 
 Identify required broad gates and one validation owner. Use the smallest relevant checks during iteration and reuse valid results across handoffs. Run required integration/full checks at the appropriate integration or delivery boundary; rerun affected checks when code, assertions, configuration, dependencies, or requirements change. Existing hooks still run. Preserve original command exits and tested state; keep raw captures in task-specific temporary storage.
 
+**Behavioral test self-check:** Before submitting new or changed tests for initial review, narrow re-review, or closure verification, check that:
+- The behavior under test actually executes; mocks and stubs replace external dependencies rather than the target unit or resolver itself.
+- Failure-path tests reach the intended failure condition rather than passing because an earlier prerequisite or setup step fails first.
+- Fixtures exercise the claimed scenario without silently degrading to weaker fallbacks, and test selectors execute the intended cases rather than silently skipping or matching none.
+
+Prefer observable behavioral outcomes over implementation-coupled spy or call-count assertions. Fold this check into existing validation—do not add a separate audit phase, report, or redundant test run.
+
 Pause only affected work for a material scope/design change, uncertain side effects, missing authorization, or an unresolved decision. Do not turn a failed validation into a new recovery subsystem or other unapproved requirement.
 
 ## Review a stable work unit
@@ -77,7 +84,7 @@ Complete only when the work unit's acceptance criteria and required checks pass,
 
 Perform already-authorized documentation, commits, and other delivery actions together after verification; preserve unrelated edits and required hooks. This does not grant push/deployment permission. Operational runs may continue through successful authorized stages without per-command approval, but stop on unexpected failure or uncertain effects rather than blindly replaying operations.
 
-Return the work unit, `complete / blocked / partial`, evidence location and tested state, delivery status, and any blocker/next action. Whenever returning `partial` or `blocked` for escalation/HITL, include for each remaining item: (1) concise root cause and `file:line`, (2) smallest proposed fix (explicitly noting whether deletion/simplification or reusing an existing primitive resolves it), and (3) how tests can directly verify it—giving the caller/`Lead` ready-to-use evidence without re-auditing source files. Skipping independent review on a post-escalation fix is human-authorized only, never self-authorized by `Implementation`. `review-ready` is an internal checkpoint, not a completed issue report. Another caller needs this receipt, not the full implementation/review history. Completion of a local slice does not establish whole-spec acceptance.
+Return the work unit, `complete / blocked / partial`, evidence location and tested state, delivery status, and any blocker/next action. Whenever returning `partial` or `blocked` for escalation/HITL, provide **self-contained decision context** for each remaining item so the caller/`Lead` and human decision-maker can weigh trade-offs without reading source code or prior review history: (1) **Scenario & consequence**—concrete user/operator action and trigger, current broken behavior, practical consequence, and which main paths are affected vs. unaffected (plus `file:line`); (2) **Options, smallest fix & repair boundary**—smallest proposed fix (explicitly noting whether deletion/simplification or reusing an existing primitive resolves it), its explicit repair boundary (what it guarantees vs. what extra state/recovery mechanisms it intentionally avoids), and the trade-off of fixing now vs. accepting/deferring within product boundaries; and (3) **Determinism & verification**—implementation determinism (`High / Medium / Low`, noting any residual design limits) and direct behavioral test verification method. Skipping independent review on a post-escalation fix is human-authorized only, never self-authorized by `Implementation`. `review-ready` is an internal checkpoint, not a completed issue report. Another caller needs this receipt, not the full implementation/review history. Completion of a local slice does not establish whole-spec acceptance.
 
 ## Whole-spec acceptance
 
